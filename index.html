@@ -14,7 +14,11 @@
     <link rel="preconnect" href="https://pumpportal.fun" crossorigin />
     <link rel="preload" as="image" href="./oni-1.webp" type="image/webp" />
     <!-- The bot reads this to tag its links, so phones load the newest version. -->
-    <meta name="app-version" content="16.29" />
+    <meta name="app-version" content="16.29.1" />
+    <meta name="theme-color" content="#05010f" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="icon" href="./icon-180.png" type="image/png" />
     <title>Krypto Snatcher</title>
     <!-- The first screen, drawn before any code arrives (v15.24): the app replaces it when it starts. -->
     <style>
@@ -28,10 +32,62 @@
       @keyframes bootblink { 50% { opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { .boot .oni, .boot .term b { animation: none; } }
     </style>
+    <!-- Polish layer (v16.29.1, presentation only). Inline because the CSP allows inline styles only; "html body" prefixes beat the app's own injected stylesheet. -->
+    <style id="polish">
+      :root { --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --hit: 40px; --hint-strong: #a9b4da; --dur-fast: 0.12s; --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+      html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+      html body { -webkit-font-smoothing: antialiased; min-height: 100vh; min-height: var(--tg-viewport-stable-height, 100dvh); }
+      html body main { padding-bottom: calc(40px + var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
+      html body h1, html body h2 { text-wrap: balance; }
+      html body p, html body li { text-wrap: pretty; }
+      /* money and counters never jitter */
+      html body .big, html body .bal, html body .val, html body .sub, html body .total, html body .list li small, html body .list li code { font-variant-numeric: tabular-nums lining-nums; }
+      /* tap targets: small row buttons and the corner buttons reach 40px tall */
+      html body .list li button, html body .card .row button, html body .card > button { min-height: var(--hit); }
+      html body .fsbtn { width: var(--hit); height: var(--hit); }
+      html body .brand button:not(.fsbtn) { min-height: var(--hit); min-width: var(--hit); }
+      /* keyboard focus: the default outline is clipped by the chamfered shapes, so draw it inside */
+      html body button:focus-visible, html body a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+      html body input:focus-visible, html body textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+      html body input::placeholder, html body textarea::placeholder { color: #7f8cb8; opacity: 1; }
+      html body .muted, html body .footer, html body .ver { color: var(--hint-strong); }
+      html body button { transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast); }
+      @media (prefers-reduced-motion: reduce) { html body button { transition: none; } }
+
+      /* ===== ROUND 2 · visible craft layer (presentation only) ===== */
+      :root { --body-soft: #c4d0ea; --hi: inset 0 1px 0 #ffffff1f; }
+      /* hierarchy: title > section label (with hairline) > body */
+      html body main > h1 { font-size: 26px; letter-spacing: 2.5px; margin: 6px 0 12px; }
+      html body main > h1 + p, html body main > p { color: var(--body-soft); line-height: 1.5; }
+      html body main > h2 { display: flex; align-items: center; gap: 12px; margin: 28px 2px 12px; color: var(--hint-strong); }
+      html body main > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #00f0ff55, #00f0ff10 70%, transparent); }
+      /* surfaces: layered panel, inner top light */
+      html body .card, html body .total { background-image: linear-gradient(180deg, #ffffff10 0%, #ffffff03 34%, #ffffff00 60%), linear-gradient(200deg, #00f0ff0a, #ff2bd608 80%); }
+      html body .card { box-shadow: var(--hi), inset 0 -22px 36px -26px #000000b3; border-color: #00f0ff4d; }
+      html body .total { box-shadow: var(--hi), inset 0 0 26px #ff2bd626, inset 0 0 0 1px #00f0ff55; }
+      html body .list li { background-image: linear-gradient(180deg, #ffffff0c, #ffffff00 55%); box-shadow: var(--hi); }
+      /* buttons: one family, light on top edge */
+      html body button { letter-spacing: 1.6px; }
+      html body button.primary { box-shadow: var(--hi), inset 0 0 14px #fff5, inset 0 -2px 0 #0000002e; }
+      html body button.gold { box-shadow: var(--hi), inset 0 -2px 0 #00000026; }
+      html body button:not(.primary):not(.gold):not(.danger):not(.ghost):not(.fsbtn):not(.navback) { background-image: linear-gradient(180deg, #00f0ff1f, #00f0ff00 70%); }
+      /* menu tiles: emoji sit in one consistent icon tile (same size, single tint) */
+      html body .tiles button:not(.wide) { min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+      html body .tiles button:not(.wide) .ic { display: grid; place-items: center; width: 40px; height: 40px; font-size: 20px; clip-path: var(--cut-s); background: linear-gradient(160deg, #00f0ff2e, #00f0ff0a); box-shadow: inset 0 0 0 1px #00f0ff66; filter: grayscale(1) brightness(1.3) contrast(1.05); }
+      html body .tiles button.gold:not(.wide) .ic { background: #00000026; box-shadow: inset 0 0 0 1px #00000044; filter: grayscale(1) brightness(0.35) contrast(1.2); }
+      html body .tiles button.wide .ic { filter: grayscale(1) brightness(1.4); }
+      html body .tiles button.gold.wide .ic { filter: grayscale(1) brightness(0.35); }
+      /* welcome / onboarding: framed explanation card + oni watermark */
+      html body main:has(#create) > h1 + p { padding: 16px 18px; margin: 0 0 22px; clip-path: var(--cut); background: linear-gradient(180deg, #ffffff0f, #ffffff00 60%), var(--panel); border: 1px solid #00f0ff4d; border-left: 3px solid var(--pink); box-shadow: var(--hi); }
+      html body main:has(#create) { padding-top: 24px; }
+      html body main:has(#create)::after { content: "\76D7" / ""; position: absolute; right: -6px; top: 150px; font: 900 220px/1 serif; color: #ff2bd612; text-shadow: 0 0 40px #ff2bd622; pointer-events: none; z-index: -1; }
+      html body #import { margin-top: 2px; }
+      html body .version { opacity: 1; color: var(--hint-strong); margin-top: 32px; }
+    </style>
     <script type="module" crossorigin src="./app-8HOqXgJH.js"></script>
   </head>
   <body>
-    <main id="app"><div class="boot" aria-label="Loading"><div class="oni">盗</div><div class="name">KRYPTO SNATCHER</div><div class="term">$ ./objective --boot <b></b></div></div></main>
+    <main id="app"><div class="boot" role="status" aria-label="Loading"><div class="oni">盗</div><div class="name">KRYPTO SNATCHER</div><div class="term">$ ./objective --boot <b></b></div></div></main>
     <!-- Telegram's script after the first screen, so a slow answer from telegram.org never leaves the page blank. -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </body>
